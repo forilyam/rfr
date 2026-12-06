@@ -93,9 +93,7 @@ public final class MyTravelsPage {
         Locator button = page.getByRole(AriaRole.GROUP,
                         new Page.GetByRoleOptions().setName("Travels filter").setExact(true))
                 .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
-        if ("true".equals(button.getAttribute("aria-pressed"))) {
-            button.click();
-        } else {
+        if (!"true".equals(button.getAttribute("aria-pressed"))) {
             page.waitForResponse(response -> response.url().endsWith("/graphql")
                             && response.request().method().equals("POST")
                             && Pattern.compile("\"operationName\"\\s*:\\s*\"GetFeed\"")

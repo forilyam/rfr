@@ -17,8 +17,7 @@ public final class PeopleTable {
     public PeopleTable(Page page) {
         this.page = page;
         this.panel = page.getByRole(AriaRole.TABPANEL);
-        this.rows = panel.getByTestId("people-row").or(panel.getByRole(AriaRole.TABLE).getByRole(AriaRole.ROW)
-                .filter(new Locator.FilterOptions().setHas(page.getByRole(AriaRole.CELL))));
+        this.rows = panel.getByTestId("people-row");
     }
 
     public PeopleRow row(String username) {
