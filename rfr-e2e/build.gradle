@@ -63,8 +63,6 @@ tasks.withType(Test).configureEach {
     useJUnitPlatform {
         excludeTags 'probe-target'
     }
-    exclude '**/UserExtensionTest$*.class'
-    exclude '**/UsersQueueExtensionTest$*.class'
     outputs.upToDateWhen { false }
     System.properties.stringPropertyNames().findAll { it.startsWith('rfr.') }.each { key ->
         systemProperty key, System.getProperty(key)
@@ -74,6 +72,12 @@ tasks.withType(Test).configureEach {
         systemProperty 'rfr.testClasspath', classpath.asPath
     }
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        excludeTags 'ui'
+    }
 }
 
 tasks.register('e2e', Test) {
