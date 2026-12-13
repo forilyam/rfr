@@ -84,6 +84,12 @@ public final class PeoplePage {
         return this;
     }
 
+    @Step("Нажать Cancel у пользователя {username}")
+    public PeoplePage clickCancel(String username) {
+        table.row(username).clickCancel();
+        return this;
+    }
+
     @Step("Удалить друга: {username}")
     public PeoplePage clickRemove(String username) {
         table.row(username).clickRemove();

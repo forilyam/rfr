@@ -15,6 +15,7 @@ import java.util.List;
 
 import static io.student.rangiffler.ui.component.Notification.FRIEND_DELETED;
 import static io.student.rangiffler.ui.component.Notification.INVITATION_ACCEPTED;
+import static io.student.rangiffler.ui.component.Notification.INVITATION_CANCELLED;
 import static io.student.rangiffler.ui.component.Notification.INVITATION_DECLINED;
 import static io.student.rangiffler.ui.component.Notification.INVITATION_SENT;
 
@@ -49,6 +50,16 @@ final class FriendshipActionsTest {
         new PeopleLogin(page).open(sender.user().outcomeInvitations().getFirst()).clickIncomeInvitations()
                 .clickDecline(sender.user().username()).checkThatNotification(INVITATION_DECLINED);
         sender.mainPage().clickPeople().clickOutcomeInvitations().table().checkThatEmpty();
+    }
+
+    @Test
+    @DisplayName("Отмена исходящей заявки очищает входящие приглашённого")
+    void cancelledInvitationLeavesAddressee(Page page,
+                                            @Session @User(outcomeInvitations = 1) UserSession alice) {
+        TestUser addressee = alice.user().outcomeInvitations().getFirst();
+        alice.mainPage().clickPeople().clickOutcomeInvitations().clickCancel(addressee.username())
+                .checkThatNotification(INVITATION_CANCELLED);
+        new PeopleLogin(page).open(addressee).clickIncomeInvitations().table().checkThatEmpty();
     }
 
     @Test

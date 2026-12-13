@@ -36,6 +36,12 @@ public final class PeopleRow {
         return this;
     }
 
+    @Step("Нажать Cancel у пользователя из строки")
+    public PeopleRow clickCancel() {
+        click(CANCEL);
+        return this;
+    }
+
     @Step("Удалить друга из строки")
     public PeopleRow clickRemove() {
         click(REMOVE);
