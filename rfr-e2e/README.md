@@ -78,7 +78,7 @@ Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовы
 | `session` | records `GuestSession`, `UserSession`; `fixture` — контракт `SessionFixture` и владельцы дополнительных браузерных контекстов |
 | `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
 | `ui` | `page` — Page Objects; `component` — общие части, включая SidebarComponent и Snackbar, enum Notification и PeopleAction |
-| `test` | сценарии регистрации, позитивного и негативного входа в `auth`; сохранения профиля, смены страны и Reset в `profile` |
+| `test` | сценарии регистрации и входа в `auth`; изменения профиля в `profile`; атомарные действия дружбы и проверки вкладок в `people` |
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; `session` не зависит от JUnit или `jupiter` и не содержит SQL; в `test` нет локаторов и SQL. `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения. Фикстуры не передаются в параметры теста; тест получает их records.
 
@@ -101,7 +101,9 @@ void secondUserCanOpenProfile(Page page, @User TestUser primary,
 
 UserExtension создаёт каждого пользователя в beforeEach и хранит UserFixture по индексу параметра. SessionExtension в beforeTestExecution получает пользователя через UserExtension.user(context, index), регистрирует сессионную фикстуру в своём Store до create() и подготавливает страницу. GuestSession содержит открытую LandingPage; UserSession — TestUser и MainPage, полученную после UI-входа. mainPage() возвращает тот же Page Object, без повторного входа или навигации. user() содержит данные подготовленного участника, а не текущее состояние авторизации после logout.
 
-UserSession требует @User, GuestSession не допускает @User. Фикстура сессии закрывает свой контекст и его страницы, UserFixture отдельно освобождает свои записи. Общий Browser и основной контекст не закрываются сессионной фикстурой. После действий другого участника открытую PeoplePage можно обновить через reload(). Уведомления проверяются через people.snackbar().checkThatShown(Notification.INVITATION_SENT); строки действий People хранятся в PeopleAction.
+UserSession требует @User, GuestSession не допускает @User. Фикстура сессии закрывает свой контекст и его страницы, UserFixture отдельно освобождает свои записи. Общий Browser и основной контекст не закрываются сессионной фикстурой. В атомарных тестах FriendshipActionsTest актор выполняет одно действие и ждёт уведомление через people.checkThatNotification(Notification.INVITATION_SENT), делегирующий в Snackbar. Затем наблюдатель впервые открывает People: через mainPage().clickPeople() дополнительной сессии либо new PeopleLogin(page).open(user) основной Page. Итоговое состояние проверяется через table().checkThatPeople(...) или checkThatEmpty(), без reload и повторного открытия страницы. Названия действий People хранятся в PeopleAction.
+
+Пять тестов независимо проверяют Add, Accept, Decline и удаление дружбы каждой стороной. Приглашения и дружба для предусловий создаются через @User(outcomeInvitations = 1) и @User(friends = 1); основная Page входит подготовленным партнёром. Большой FriendshipFlowTest заменён этим набором. Во время первой загрузки People показывает индикатор вместо пустого состояния; при обновлении строки кэша сохраняются.
 
 ## Агент
 

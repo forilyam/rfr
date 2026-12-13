@@ -30,6 +30,12 @@ public final class PeopleRow {
         return this;
     }
 
+    @Step("Отклонить приглашение пользователя из строки")
+    public PeopleRow clickDecline() {
+        click(DECLINE);
+        return this;
+    }
+
     @Step("Удалить друга из строки")
     public PeopleRow clickRemove() {
         click(REMOVE);

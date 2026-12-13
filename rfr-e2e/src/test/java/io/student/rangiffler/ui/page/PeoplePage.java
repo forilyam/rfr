@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.HeaderComponent;
+import io.student.rangiffler.ui.component.Notification;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 
@@ -29,12 +30,6 @@ public final class PeoplePage {
     @Step("Открыть список людей")
     public PeoplePage open() {
         page.navigate(URL);
-        return this;
-    }
-
-    @Step("Перезагрузить список людей")
-    public PeoplePage reload() {
-        page.reload();
         return this;
     }
 
@@ -83,6 +78,12 @@ public final class PeoplePage {
         return this;
     }
 
+    @Step("Отклонить приглашение пользователя: {username}")
+    public PeoplePage clickDecline(String username) {
+        table.row(username).clickDecline();
+        return this;
+    }
+
     @Step("Удалить друга: {username}")
     public PeoplePage clickRemove(String username) {
         table.row(username).clickRemove();
@@ -92,6 +93,17 @@ public final class PeoplePage {
     @Step("Получить компонент уведомлений страницы")
     public Snackbar snackbar() {
         return new Snackbar(page);
+    }
+
+    @Step("Проверить уведомление: {notification}")
+    public PeoplePage checkThatNotification(Notification notification) {
+        snackbar().checkThatShown(notification);
+        return this;
+    }
+
+    @Step("Получить таблицу людей")
+    public PeopleTable table() {
+        return table;
     }
 
     @Step("Проверить число людей в списке: {count}")
