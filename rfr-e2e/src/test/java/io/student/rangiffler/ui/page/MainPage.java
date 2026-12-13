@@ -6,11 +6,13 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.HeaderComponent;
+import io.student.rangiffler.ui.component.SidebarComponent;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public final class MainPage {
   public static final String URL = TestConfig.frontUrl() + "/my-travels";
   private final HeaderComponent header;
+  private final SidebarComponent sidebar;
   private final Locator travelsMap;
   private final Locator photos;
   private final Locator onlyMine;
@@ -19,6 +21,7 @@ public final class MainPage {
 
   public MainPage(Page page) {
     this.header = new HeaderComponent(page);
+    this.sidebar = new SidebarComponent(page);
     this.travelsMap = page.getByRole(AriaRole.HEADING,
         new Page.GetByRoleOptions().setName("Travels map").setExact(true));
     this.photos = page.getByRole(AriaRole.HEADING,
@@ -46,5 +49,10 @@ public final class MainPage {
   @Step("Открыть профиль")
   public ProfilePage clickProfile() {
     return header.clickProfile();
+  }
+
+  @Step("Открыть список людей")
+  public PeoplePage clickPeople() {
+    return sidebar.clickPeople();
   }
 }

@@ -2,16 +2,14 @@ package io.student.rangiffler.ui.page;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.HeaderComponent;
 import io.student.rangiffler.ui.component.PeopleTable;
+import io.student.rangiffler.ui.component.Snackbar;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.regex.Pattern;
 
 public final class PeoplePage {
     public static final String URL = TestConfig.frontUrl() + "/people";
@@ -30,13 +28,19 @@ public final class PeoplePage {
 
     @Step("Открыть список людей")
     public PeoplePage open() {
-        page.waitForResponse(response -> operation(response, "GetFriends"), () -> page.navigate(URL)).finished();
+        page.navigate(URL);
+        return this;
+    }
+
+    @Step("Перезагрузить список людей")
+    public PeoplePage reload() {
+        page.reload();
         return this;
     }
 
     @Step("Открыть список друзей")
     public PeoplePage clickFriends() {
-        clickTab("Friends", "GetFriends");
+        clickTab("Friends");
         return this;
     }
 
@@ -48,13 +52,13 @@ public final class PeoplePage {
 
     @Step("Открыть входящие приглашения")
     public PeoplePage clickIncomeInvitations() {
-        clickTab("Income invitations", "GetInvitations");
+        clickTab("Income invitations");
         return this;
     }
 
     @Step("Открыть исходящие приглашения")
     public PeoplePage clickOutcomeInvitations() {
-        clickTab("Outcome invitations", "GetOutcomeInvitations");
+        clickTab("Outcome invitations");
         return this;
     }
 
@@ -77,6 +81,17 @@ public final class PeoplePage {
     public PeoplePage clickAccept(String username) {
         table.row(username).clickAccept();
         return this;
+    }
+
+    @Step("Удалить друга: {username}")
+    public PeoplePage clickRemove(String username) {
+        table.row(username).clickRemove();
+        return this;
+    }
+
+    @Step("Получить компонент уведомлений страницы")
+    public Snackbar snackbar() {
+        return new Snackbar(page);
     }
 
     @Step("Проверить число людей в списке: {count}")
@@ -132,18 +147,7 @@ public final class PeoplePage {
         return header.clickLogout();
     }
 
-    private void clickTab(String name, String query) {
-        Locator tab = tabs.getByRole(AriaRole.TAB, new Locator.GetByRoleOptions().setName(name).setExact(true));
-        if ("true".equals(tab.getAttribute("aria-selected"))) {
-            tab.click();
-        } else {
-            page.waitForResponse(response -> operation(response, query), tab::click).finished();
-        }
-    }
-
-    private boolean operation(Response response, String name) {
-        return response.url().endsWith("/graphql") && response.request().method().equals("POST")
-                && Pattern.compile("\"operationName\"\\s*:\\s*\"" + Pattern.quote(name) + "\"")
-                .matcher(Objects.toString(response.request().postData(), "")).find();
+    private void clickTab(String name) {
+        tabs.getByRole(AriaRole.TAB, new Locator.GetByRoleOptions().setName(name).setExact(true)).click();
     }
 }

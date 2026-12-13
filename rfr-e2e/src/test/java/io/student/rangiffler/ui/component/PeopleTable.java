@@ -21,7 +21,7 @@ public final class PeopleTable {
     }
 
     public PeopleRow row(String username) {
-        return new PeopleRow(page, rows.filter(new Locator.FilterOptions().setHas(
+        return new PeopleRow(rows.filter(new Locator.FilterOptions().setHas(
                 page.getByText(username, new Page.GetByTextOptions().setExact(true)))));
     }
 
