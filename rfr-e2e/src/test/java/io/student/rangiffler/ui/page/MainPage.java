@@ -55,4 +55,9 @@ public final class MainPage {
   public PeoplePage clickPeople() {
     return sidebar.clickPeople();
   }
+
+  @Step("Нажать Logout")
+  public LandingPage clickLogout() {
+    return header.clickLogout();
+  }
 }
