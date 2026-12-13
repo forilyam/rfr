@@ -1,6 +1,7 @@
 package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -10,6 +11,7 @@ import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -18,8 +20,10 @@ import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.lang.reflect.Parameter;
+import java.util.ArrayList;
+import java.util.List;
 
-public final class SessionExtension implements BeforeTestExecutionCallback, ParameterResolver {
+public final class SessionExtension implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
     private static final ExtensionContext.Namespace NAMESPACE =
             ExtensionContext.Namespace.create(SessionExtension.class);
 
@@ -32,6 +36,29 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
                 context.getStore(NAMESPACE).put(key(index), fixture);
                 fixture.create();
             }
+        }
+    }
+
+    @Override
+    public void afterTestExecution(ExtensionContext context) throws Exception {
+        List<Exception> failures = new ArrayList<>();
+        Parameter[] parameters = context.getRequiredTestMethod().getParameters();
+        for (int index = 0; index < parameters.length; index++) {
+            if (parameters[index].isAnnotationPresent(Session.class)) {
+                Tracing tracing = context.getStore(NAMESPACE).remove("trace-" + index, Tracing.class);
+                if (tracing != null) {
+                    try {
+                        BrowserTracingExtension.stop(tracing, "Playwright trace (session " + index + ")", context);
+                    } catch (Exception failure) {
+                        failures.add(failure);
+                    }
+                }
+            }
+        }
+        if (!failures.isEmpty()) {
+            Exception failure = failures.getFirst();
+            failures.stream().skip(1).filter(exception -> exception != failure).forEach(failure::addSuppressed);
+            throw failure;
         }
     }
 
@@ -56,11 +83,11 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
     private static SessionFixture<?> fixture(ExtensionContext context, Parameter parameter, int index) {
         boolean annotated = parameter.isAnnotationPresent(User.class);
         if (parameter.getType() == GuestSession.class && !annotated) {
-            return new GuestSessionFixture(browserContext(context));
+            return new GuestSessionFixture(browserContext(context, index));
         }
         if (parameter.getType() == UserSession.class && annotated) {
             TestUser user = UserExtension.user(context, index);
-            return new UserSessionFixture(browserContext(context), user);
+            return new UserSessionFixture(browserContext(context, index), user);
         }
         if (parameter.getType() == UserSession.class) {
             throw new ExtensionConfigurationException(
@@ -76,11 +103,13 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
                         + " in parameter " + index + " of " + context.getRequiredTestMethod());
     }
 
-    private static BrowserContext browserContext(ExtensionContext context) {
+    private static BrowserContext browserContext(ExtensionContext context, int index) {
         BrowserContext browser = BrowserExtension.getOrCreateBrowser(context)
                 .newContext(new BrowserOptions().getOptions().contextOptions);
         try {
             BrowserTimeoutExtension.apply(browser);
+            BrowserTracingExtension.start(browser.tracing());
+            context.getStore(NAMESPACE).put("trace-" + index, browser.tracing());
             return browser;
         } catch (RuntimeException failure) {
             try {

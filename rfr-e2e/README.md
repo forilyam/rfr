@@ -60,9 +60,9 @@ Gradle передаёт все `-Drfr.*` в тестовую JVM.
 
 ## Трассировка UI-тестов
 
-`@UiTest` подключает `BrowserTracingExtension`: запись screenshots, snapshots и sources начинается до `@BeforeEach` и завершается после `@AfterEach`. Только при падении сохраняется `trace.zip` в отдельном каталоге запуска под `rfr-e2e/build/traces` и прикладывается к Allure как `application/zip`. Успешные и прерванные тесты архив не сохраняют. Основным контекстом браузера продолжает владеть `@UsePlaywright`; для дополнительных контекстов @Session трассы пока не записываются.
+`@UiTest` подключает `BrowserTracingExtension`: запись screenshots, snapshots и sources начинается до `@BeforeEach` и завершается в `afterTestExecution`, до `@AfterEach`. Для каждого контекста `@Session` запись начинается до входа через UI и завершается в том же callback. При падении тела теста Allure получает вложение `Playwright trace` основного контекста и `Playwright trace (session <индекс параметра>)` каждой сессии. Временные ZIP из `rfr-e2e/build/traces` удаляются после прикрепления. Успешные и прерванные тесты архив не сохраняют; ошибки `@BeforeEach` и `@AfterEach` не приводят к вложению trace. Основным контекстом браузера владеет `@UsePlaywright`, контекстами сессий — фикстуры в Store `SessionExtension`.
 
-Для просмотра из корня проекта выполни `./gradlew :rfr-e2e:showTrace -Ptrace=rfr-e2e/build/traces/<каталог>/trace.zip`. Путь может быть абсолютным или относительным к корню проекта. Задача открывает архив через Playwright Trace Viewer.
+Для просмотра скачай ZIP-вложение из Allure и из корня проекта выполни `./gradlew :rfr-e2e:showTrace -Ptrace=/путь/к/trace.zip`. Путь может быть абсолютным или относительным к корню проекта. Задача открывает архив через Playwright Trace Viewer.
 
 Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовых Java-исходников, чтобы они попадали в архив. При прямом запуске из IDE эту переменную нужно задать в конфигурации запуска: абсолютный путь к `rfr-e2e/src/test/java`.
 
