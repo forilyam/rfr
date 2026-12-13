@@ -94,7 +94,8 @@ void guestSeesLanding(Page page, @Session GuestSession guest) {
     - другое расширение получает созданного пользователя по индексу, аккаунт существует;
     - после теста аккаунта нет;
     - существующие мишени остаются зелёными: поведение `beforeEach` не меняется.
-2. `UserExtension.user(context, index)` — чтение по индексу, `resolveParameter` через него — **сделано**. `UserExtensionTest` зеленый.
+   Подтверждено прогоном 2026-12-13: `./gradlew :rfr-e2e:test --tests '*UserExtensionTest' --console=plain` — 18 тестов прошли, ошибок и пропусков нет. Новые пробы сначала не компилировались из-за отсутствия `UserExtension.user(...)`; после добавления метода чтения и делегирования из `resolveParameter` компиляция и тесты прошли. Проверены аккаунт и профиль до ошибки разрешения параметра и их отсутствие после закрытия Store.
+2. `UserExtension.user(context, index)` — чтение по индексу, `resolveParameter` через него — **сделано вместе с шагом 1**, чтобы новые пробы могли пройти. Результат того же прогона `UserExtensionTest`: 18 из 18.
 3. `BrowserTimeoutExtension.apply` — рефакторинг без изменения поведения; `ProfileTest` зелёный — **сделано**.
 4. **Пробы `SessionExtension`** (`SessionExtensionTest`, красные до шага 5):
     - гостевая сессия: контекст отличается от основного, открыт `LandingPage`, `getByTestId` работает, после теста контекст закрыт;
