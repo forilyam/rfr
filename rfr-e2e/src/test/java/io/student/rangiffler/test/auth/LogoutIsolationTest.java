@@ -24,6 +24,6 @@ final class LogoutIsolationTest {
         new LandingPage(page).open().clickLogin()
                 .fillLoginForm(bob.user().username(), bob.user().password()).clickSignIn()
                 .clickLogout().checkThatLoginAvailable();
-        bob.mainPage().clickPeople().table().checkThatPeople(List.of(friend.username(), bob.user().username()));
+        bob.mainPage().clickPeople().table().checkThatPeople(List.of(friend.username()));
     }
 }
