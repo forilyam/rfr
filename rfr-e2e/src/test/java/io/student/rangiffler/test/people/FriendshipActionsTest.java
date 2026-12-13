@@ -59,8 +59,7 @@ final class FriendshipActionsTest {
         TestUser addressee = alice.user().outcomeInvitations().getFirst();
         alice.mainPage().clickPeople().clickOutcomeInvitations().clickCancel(addressee.username())
                 .checkThatNotification(INVITATION_CANCELLED);
-        new PeopleLogin(page).open(addressee).clickIncomeInvitations().table()
-                .checkThatPeople(List.of(alice.user().username()));
+        new PeopleLogin(page).open(addressee).clickIncomeInvitations().table().checkThatEmpty();
     }
 
     @Test
