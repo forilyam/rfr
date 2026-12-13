@@ -1,22 +1,14 @@
 package io.student.rangiffler.jupiter.probe;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
 import io.student.rangiffler.data.db.ApiProfile;
 import io.student.rangiffler.data.db.AuthAccount;
 import io.student.rangiffler.data.db.Friendship;
+import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
-import io.student.rangiffler.jupiter.extension.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.jupiter.extension.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.UserExtension;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
@@ -32,6 +24,13 @@ import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import static io.student.rangiffler.data.db.FriendshipStatus.PENDING;
 import static org.hamcrest.MatcherAssert.assertThat;

@@ -24,11 +24,11 @@ public enum Relation {
         this.projection = projection;
     }
 
-    TestUser user(TestUser user, List<TestUser> partners) {
+    public TestUser user(TestUser user, List<TestUser> partners) {
         return projection.apply(user, partners);
     }
 
-    Friendship friendship(TestUser user, TestUser partner) {
+    public Friendship friendship(TestUser user, TestUser partner) {
         return new Friendship(incoming ? partner.username() : user.username(),
                 incoming ? user.username() : partner.username(), status);
     }
