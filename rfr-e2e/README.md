@@ -60,9 +60,9 @@ Gradle передаёт все `-Drfr.*` в тестовую JVM.
 
 ## Трассировка UI-тестов
 
-`@UiTest` подключает `BrowserTracingExtension`: запись screenshots, snapshots и sources начинается до `@BeforeEach` и завершается после `@AfterEach`. Только при падении сохраняется `trace.zip` в отдельном каталоге запуска под `rfr-e2e/build/traces` и прикладывается к Allure как `application/zip`. Успешные и прерванные тесты архив не сохраняют. Контекстом браузера продолжает владеть `@UsePlaywright`.
+`@UiTest` подключает `BrowserTracingExtension`: запись screenshots, snapshots и sources начинается до `@BeforeEach` и завершается в `afterTestExecution`, до `@AfterEach`. Для каждого контекста `@Session` запись начинается до входа через UI и завершается в том же callback. При падении тела теста Allure получает вложение `Playwright trace` основного контекста и `Playwright trace (session <индекс параметра>)` каждой сессии. Временные ZIP из `rfr-e2e/build/traces` удаляются после прикрепления. Успешные и прерванные тесты архив не сохраняют; ошибки `@BeforeEach` и `@AfterEach` не приводят к вложению trace. Основным контекстом браузера владеет `@UsePlaywright`, контекстами сессий — фикстуры в Store `SessionExtension`.
 
-Для просмотра из корня проекта выполни `./gradlew :rfr-e2e:showTrace -Ptrace=rfr-e2e/build/traces/<каталог>/trace.zip`. Путь может быть абсолютным или относительным к корню проекта. Задача открывает архив через Playwright Trace Viewer.
+Для просмотра скачай ZIP-вложение из Allure и из корня проекта выполни `./gradlew :rfr-e2e:showTrace -Ptrace=/путь/к/trace.zip`. Путь может быть абсолютным или относительным к корню проекта. Задача открывает архив через Playwright Trace Viewer.
 
 Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовых Java-исходников, чтобы они попадали в архив. При прямом запуске из IDE эту переменную нужно задать в конфигурации запуска: абсолютный путь к `rfr-e2e/src/test/java`.
 
@@ -73,13 +73,37 @@ Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовы
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` — единственная точка чтения настроек |
-| `jupiter` | всё про JUnit: `annotation` (`@User`), `extension` (`UserExtension`), позже `condition`, `probe` |
-| `data` | тестовые данные и их владельцы: `TestUser`, `UserFixture`; `db` — `Databases`, `Jdbc` |
+| `jupiter` | аннотации `@User`, `@Session`, расширения `UserExtension`, `SessionExtension`, внутренние пробы `probe` |
+| `data` | records тестовых данных, включая `TestUser`; `fixture` — `UserFixture` и её реализации; `db` — объекты записей и доступ к БД |
+| `session` | records `GuestSession`, `UserSession`; `fixture` — контракт `SessionFixture` и владельцы дополнительных браузерных контекстов |
 | `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
-| `ui` | `page` — Page Objects, `component` — общие части страниц |
-| `test` | сценарии регистрации, позитивного и негативного входа в `auth`; сохранения профиля, смены страны и Reset в `profile` |
+| `ui` | `page` — Page Objects; `component` — общие части, включая SidebarComponent и Snackbar, enum Notification и PeopleAction |
+| `test` | сценарии регистрации и входа в `auth`; изменения профиля в `profile`; атомарные действия дружбы и проверки вкладок в `people` |
 
-Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения.
+Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; `session` не зависит от JUnit или `jupiter` и не содержит SQL; в `test` нет локаторов и SQL. `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения. Фикстуры не передаются в параметры теста; тест получает их records.
+
+## Дополнительные браузерные сессии
+
+В классе с `@UiTest` основная пара `Page` / `@User TestUser` работает как прежде. Каждый параметр `@Session` получает отдельный BrowserContext того же Browser, с общими настройками viewport и таймаутов:
+
+```java
+@Test
+void guestCanOpenLogin(Page page, @Session GuestSession guest) {
+    guest.landingPage().clickLogin();
+}
+
+@Test
+void secondUserCanOpenProfile(Page page, @User TestUser primary,
+                             @Session @User(friends = 1) UserSession secondary) {
+    secondary.mainPage().clickProfile().checkUsername(secondary.user().username());
+}
+```
+
+UserExtension создаёт каждого пользователя в beforeEach и хранит UserFixture по индексу параметра. SessionExtension в beforeTestExecution получает пользователя через UserExtension.user(context, index), регистрирует сессионную фикстуру в своём Store до create() и подготавливает страницу. GuestSession содержит открытую LandingPage; UserSession — TestUser и MainPage, полученную после UI-входа. mainPage() возвращает тот же Page Object, без повторного входа или навигации. user() содержит данные подготовленного участника, а не текущее состояние авторизации после logout.
+
+UserSession требует @User, GuestSession не допускает @User. Фикстура сессии закрывает свой контекст и его страницы, UserFixture отдельно освобождает свои записи. Общий Browser и основной контекст не закрываются сессионной фикстурой. В атомарных тестах FriendshipActionsTest актор выполняет одно действие и ждёт уведомление через people.checkThatNotification(Notification.INVITATION_SENT), делегирующий в Snackbar. Затем наблюдатель впервые открывает People: через mainPage().clickPeople() дополнительной сессии либо new PeopleLogin(page).open(user) основной Page. Итоговое состояние проверяется через table().checkThatPeople(...) или checkThatEmpty(), без reload и повторного открытия страницы. Названия действий People хранятся в PeopleAction.
+
+Пять тестов независимо проверяют Add, Accept, Decline и удаление дружбы каждой стороной. Приглашения и дружба для предусловий создаются через @User(outcomeInvitations = 1) и @User(friends = 1); основная Page входит подготовленным партнёром. Большой FriendshipFlowTest заменён этим набором. Во время первой загрузки People показывает индикатор вместо пустого состояния; при обновлении строки кэша сохраняются.
 
 ## Агент
 

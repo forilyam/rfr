@@ -1,15 +1,14 @@
 package io.student.rangiffler.data.db;
 
-import io.student.rangiffler.data.SingleUserFixture;
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
-
-import java.util.List;
-
+import io.student.rangiffler.data.fixture.SingleUserFixture;
+import io.student.rangiffler.data.fixture.UserFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+
+import java.util.List;
 
 import static io.student.rangiffler.data.db.FriendshipStatus.ACCEPTED;
 import static io.student.rangiffler.data.db.FriendshipStatus.PENDING;

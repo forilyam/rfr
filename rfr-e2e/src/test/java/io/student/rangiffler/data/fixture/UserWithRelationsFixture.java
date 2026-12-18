@@ -1,5 +1,8 @@
-package io.student.rangiffler.data;
+package io.student.rangiffler.data.fixture;
 
+import io.student.rangiffler.data.Relation;
+import io.student.rangiffler.data.TearDown;
+import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.Friendship;
 
 import java.util.List;

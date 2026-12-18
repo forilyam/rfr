@@ -1,17 +1,16 @@
 package io.student.rangiffler.jupiter.extension;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
 import io.student.rangiffler.data.UserRequest;
+import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.jupiter.annotation.User;
-
-import java.lang.reflect.Parameter;
-
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
+
+import java.lang.reflect.Parameter;
 
 public final class UserExtension implements BeforeEachCallback, ParameterResolver {
     private static final ExtensionContext.Namespace NAMESPACE =
@@ -41,10 +40,14 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
 
     @Override
     public TestUser resolveParameter(ParameterContext parameter, ExtensionContext context) {
-        UserFixture fixture = context.getStore(NAMESPACE).get(key(parameter.getIndex()), UserFixture.class);
+        return user(context, parameter.getIndex());
+    }
+
+    public static TestUser user(ExtensionContext context, int index) {
+        UserFixture fixture = context.getStore(NAMESPACE).get(key(index), UserFixture.class);
         if (fixture == null) {
             throw new ParameterResolutionException(
-                    "No user was created for parameter " + parameter.getIndex() + " of " + context.getRequiredTestMethod());
+                    "No user was created for parameter " + index + " of " + context.getRequiredTestMethod());
         }
         return fixture.user();
     }
