@@ -23,6 +23,7 @@ export const OutcomeInvitationsTable = () => {
         <PeopleTable
             data={data}
             loading={loading}
+            hasError={Boolean(error)}
             page={page}
             setPage={setPage}
             hasNextPage={hasNextPage}
