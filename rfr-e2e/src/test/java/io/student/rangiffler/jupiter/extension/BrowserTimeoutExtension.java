@@ -9,8 +9,11 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 public final class BrowserTimeoutExtension implements BeforeEachCallback {
     @Override
     public void beforeEach(ExtensionContext context) {
-        BrowserContext browser = BrowserContextExtension.getOrCreateBrowserContext(context);
-        browser.setDefaultTimeout(TestConfig.actionTimeout().toMillis());
-        browser.setDefaultNavigationTimeout(TestConfig.navigationTimeout().toMillis());
+        apply(BrowserContextExtension.getOrCreateBrowserContext(context));
+    }
+
+    static void apply(BrowserContext context) {
+        context.setDefaultTimeout(TestConfig.actionTimeout().toMillis());
+        context.setDefaultNavigationTimeout(TestConfig.navigationTimeout().toMillis());
     }
 }

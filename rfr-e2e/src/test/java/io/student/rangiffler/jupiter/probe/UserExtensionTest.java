@@ -1,22 +1,14 @@
 package io.student.rangiffler.jupiter.probe;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
 import io.student.rangiffler.data.db.ApiProfile;
 import io.student.rangiffler.data.db.AuthAccount;
 import io.student.rangiffler.data.db.Friendship;
+import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
-import io.student.rangiffler.jupiter.extension.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.jupiter.extension.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.UserExtension;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
@@ -25,6 +17,7 @@ import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.engine.DiscoverySelector;
@@ -32,6 +25,13 @@ import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import static io.student.rangiffler.data.db.FriendshipStatus.PENDING;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -135,6 +135,30 @@ final class UserExtensionTest {
     void testWithoutUserDoesntRequireFixture() {
         EngineExecutionResults execution = execute(selectMethod(Cases.class, "withoutUser"));
         assertThat("A test without user parameters cannot run", outcome(execution), is(List.of(1L, 0L, 0L, true)));
+    }
+
+    @Test
+    void unresolvedTypeCannotReachBody() {
+        EngineExecutionResults execution = execute(selectClass(UnresolvedType.class));
+        assertThat("An unresolved parameter reaches the body or throws the wrong exception", execution.testEvents().failed()
+                .map(event -> event.getRequiredPayload(TestExecutionResult.class).getThrowable().orElseThrow().getClass()).toList(),
+                is(List.of(ParameterResolutionException.class)));
+    }
+
+    @Test
+    void anotherExtensionCanReadPreparedUserByIndex() {
+        EngineExecutionResults execution = execute(selectClass(UnresolvedType.class));
+        assertThat("Another extension cannot read the prepared account and profile by parameter index", reports(execution)
+                .stream().map(entry -> List.of(entry.get("account"), entry.get("profile"))).toList(),
+                is(List.of(List.of("true", "true"))));
+    }
+
+    @Test
+    void unresolvedTypeDoesntLeavePreparedUser() {
+        EngineExecutionResults execution = execute(selectClass(UnresolvedType.class));
+        assertThat("An unresolved parameter leaves the prepared account or profile", reports(execution).stream()
+                .map(entry -> List.of(new AuthAccount(new TestUser(entry.get("username"), "unused-47")).exist(),
+                        new ApiProfile(entry.get("username")).exist())).toList(), is(List.of(List.of(false, false))));
     }
 
     private EngineExecutionResults execute(DiscoverySelector selector) {
@@ -280,6 +304,25 @@ final class UserExtensionTest {
 
         @Test
         void scenario() {
+        }
+    }
+
+    @ProbeTarget
+    @ExtendWith(UserTakenByIndex.class)
+    static final class UnresolvedType {
+        @Test
+        void scenario(@User String user) {
+            throw new AssertionError("An unresolved parameter reached the body");
+        }
+    }
+
+    static final class UserTakenByIndex implements BeforeTestExecutionCallback {
+        @Override
+        public void beforeTestExecution(ExtensionContext context) {
+            TestUser user = UserExtension.user(context, 0);
+            context.publishReportEntry(Map.of("username", user.username(),
+                    "account", Boolean.toString(new AuthAccount(user).exist()),
+                    "profile", Boolean.toString(new ApiProfile(user.username()).exist())));
         }
     }
 }

@@ -21,7 +21,7 @@ public final class PeopleTable {
     }
 
     public PeopleRow row(String username) {
-        return new PeopleRow(page, rows.filter(new Locator.FilterOptions().setHas(
+        return new PeopleRow(rows.filter(new Locator.FilterOptions().setHas(
                 page.getByText(username, new Page.GetByTextOptions().setExact(true)))));
     }
 
@@ -33,14 +33,37 @@ public final class PeopleTable {
 
     @Step("Проверить пустую таблицу людей")
     public PeopleTable checkNoPeople() {
+        return checkThatEmpty();
+    }
+
+    @Step("Проверить пустую таблицу людей")
+    public PeopleTable checkThatEmpty() {
         assertThat(panel.getByText("There are no users yet", new Locator.GetByTextOptions().setExact(true))).isVisible();
         return this;
     }
 
     @Step("Проверить пользователей в таблице: {usernames}")
     public PeopleTable checkUsers(List<String> usernames) {
+        return checkThatPeople(usernames);
+    }
+
+    @Step("Проверить полный список людей: {usernames}")
+    public PeopleTable checkThatPeople(List<String> usernames) {
         checkPeopleCount(usernames.size());
         usernames.forEach(username -> row(username).checkThatVisible());
+        return this;
+    }
+
+    @Step("Проверить загрузку списка людей")
+    public PeopleTable checkThatLoading() {
+        assertThat(panel.getByRole(AriaRole.PROGRESSBAR,
+                new Locator.GetByRoleOptions().setName("Loading people").setExact(true))).isVisible();
+        return this;
+    }
+
+    @Step("Проверить отсутствие пустого состояния во время загрузки")
+    public PeopleTable checkThatEmptyAbsent() {
+        assertThat(panel.getByText("There are no users yet", new Locator.GetByTextOptions().setExact(true))).hasCount(0);
         return this;
     }
 }

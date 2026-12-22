@@ -41,7 +41,7 @@ public final class HeaderComponent {
         return new ProfilePage(page);
     }
 
-    @Step("Выйти из учётной записи")
+    @Step("Нажать Logout")
     public LandingPage clickLogout() {
         logout.click();
         page.waitForURL(LandingPage.URL);
