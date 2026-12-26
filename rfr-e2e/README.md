@@ -76,7 +76,7 @@ Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовы
 | `jupiter` | аннотации `@User`, `@Session`, расширения `UserExtension`, `SessionExtension`, внутренние пробы `probe` |
 | `data` | records тестовых данных, включая `TestUser`; `fixture` — `UserFixture` и её реализации; `db` — объекты записей и доступ к БД |
 | `session` | records `GuestSession`, `UserSession`; `fixture` — контракт `SessionFixture` и владельцы дополнительных браузерных контекстов |
-| `network` | GraphQL-запросы и ожидания, `GqlStubs` — регистрация и очистка обработчиков своего BrowserContext |
+| `network` | GraphQL-запросы и ожидания; `GqlStubs` — обработчики своего BrowserContext; `HeldOperation` удерживает запросы, `StubbedOperation` подменяет ответ целиком, `PatchedOperation` меняет значения настоящего ответа по JsonPath, сохраняя статус и заголовки |
 | `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
 | `ui` | `page` — Page Objects; `component` — общие части, включая SidebarComponent и Snackbar, enum Notification и PeopleAction |
 | `test` | сценарии регистрации и входа в `auth`; изменения профиля в `profile`; атомарные действия дружбы и проверки вкладок в `people` |

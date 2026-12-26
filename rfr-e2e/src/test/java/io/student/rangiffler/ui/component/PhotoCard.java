@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PhotoCard {
     private final Locator card;
@@ -45,10 +46,13 @@ public final class PhotoCard {
         return this;
     }
 
-    @Step("Проверить число лайков фотографии: {count}")
-    public PhotoCard checkLikes(int count) {
-        assertThat(card.getByText(Pattern.compile("^\\d+ likes?$")))
-                .hasText(count + (count == 1 ? " like" : " likes"));
+    @Step("Проверить кнопку like и число лайков фотографии: {likes}")
+    public PhotoCard checkThatLikes(int likes) {
+        assertAll("У фотографии не показаны кнопка like и ожидаемое число лайков: " + likes,
+                () -> assertThat(card.getByRole(AriaRole.BUTTON,
+                        new Locator.GetByRoleOptions().setName("like").setExact(true))).isVisible(),
+                () -> assertThat(card.getByText(Pattern.compile("^\\d+ likes?$")))
+                        .hasText(likes + (likes == 1 ? " like" : " likes")));
         return this;
     }
 
