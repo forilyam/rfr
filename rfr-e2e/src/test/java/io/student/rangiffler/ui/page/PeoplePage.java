@@ -107,6 +107,12 @@ public final class PeoplePage {
         return this;
     }
 
+    @Step("Проверить уведомление с текстом сервера: {text}")
+    public PeoplePage checkThatNotification(String text) {
+        snackbar().checkThatShown(text);
+        return this;
+    }
+
     @Step("Получить таблицу людей")
     public PeopleTable table() {
         return table;

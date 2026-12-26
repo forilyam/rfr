@@ -2,6 +2,7 @@ package io.student.rangiffler.domain;
 
 public enum Notification {
     INVITATION_SENT("Invitation sent"),
+    INVITATION_NOT_SENT("Can not send invitation"),
     INVITATION_ACCEPTED("Invitation accepted"),
     INVITATION_DECLINED("Invitation declined"),
     INVITATION_CANCELLED("Invitation cancelled"),

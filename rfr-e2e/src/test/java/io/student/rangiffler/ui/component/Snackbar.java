@@ -23,4 +23,12 @@ public final class Snackbar {
                 () -> assertThat(alert).hasText(notification.toString()));
         return this;
     }
+
+    @Step("Проверить уведомление с текстом сервера: {text}")
+    public Snackbar checkThatShown(String text) {
+        assertAll("Не показано уведомление с текстом сервера: " + text,
+                () -> assertThat(alert).isVisible(),
+                () -> assertThat(alert).hasText(text));
+        return this;
+    }
 }
