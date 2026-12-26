@@ -1,8 +1,8 @@
 package io.student.rangiffler.test.profile;
 
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.options.FilePayload;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.Attachment;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.LandingPage;
@@ -31,7 +31,7 @@ class ProfileTest {
                 .clickSignIn()
                 .clickProfile()
                 .fillProfileForm("Élodie", "Moreau-Lefèvre", "France")
-                .uploadAvatar(new FilePayload("portrait.png", "image/png", image.toByteArray()))
+                .uploadAvatar(new Attachment("portrait.png", "image/png", image.toByteArray()))
                 .checkAvatar(avatar)
                 .clickSave()
                 .reload()
@@ -70,12 +70,12 @@ class ProfileTest {
                 .clickSignIn()
                 .clickProfile()
                 .fillProfileForm("Maëlle", "D'Arcy", "France")
-                .uploadAvatar(new FilePayload("saved.png", "image/png", image.toByteArray()))
+                .uploadAvatar(new Attachment("saved.png", "image/png", image.toByteArray()))
                 .checkAvatar(avatar)
                 .clickSave()
                 .reload()
                 .fillProfileForm("Björn", "Lindström", "Germany")
-                .uploadAvatar(new FilePayload("replacement.png", "image/png", replacement.toByteArray()))
+                .uploadAvatar(new Attachment("replacement.png", "image/png", replacement.toByteArray()))
                 .checkAvatar("data:image/png;base64," + Base64.getEncoder().encodeToString(replacement.toByteArray()))
                 .clickReset()
                 .checkProfileForm("Maëlle", "D'Arcy", "France", avatar);

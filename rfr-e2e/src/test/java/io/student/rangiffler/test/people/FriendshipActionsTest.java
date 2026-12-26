@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Timeout;
 
 import java.util.List;
 
-import static io.student.rangiffler.ui.component.Notification.FRIEND_DELETED;
-import static io.student.rangiffler.ui.component.Notification.INVITATION_ACCEPTED;
-import static io.student.rangiffler.ui.component.Notification.INVITATION_CANCELLED;
-import static io.student.rangiffler.ui.component.Notification.INVITATION_DECLINED;
-import static io.student.rangiffler.ui.component.Notification.INVITATION_SENT;
+import static io.student.rangiffler.domain.Notification.FRIEND_DELETED;
+import static io.student.rangiffler.domain.Notification.INVITATION_ACCEPTED;
+import static io.student.rangiffler.domain.Notification.INVITATION_CANCELLED;
+import static io.student.rangiffler.domain.Notification.INVITATION_DECLINED;
+import static io.student.rangiffler.domain.Notification.INVITATION_SENT;
 
 @UiTest
 @Timeout(90)

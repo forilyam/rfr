@@ -10,6 +10,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
+import static io.student.rangiffler.domain.FriendStatus.INVITATION_RECEIVED;
+
 @UiTest
 @Timeout(90)
 @DisplayName("Вкладка Income invitations")
@@ -20,9 +22,9 @@ final class IncomeInvitationsTabTest {
             @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user) {
         login(page, user).clickIncomeInvitations()
                 .checkUsers(user.incomeInvitations().stream().map(TestUser::username).toList())
-                .checkIncomeInvitationActions(user.incomeInvitations().getFirst().username())
                 .checkNoUser(user.friends().getFirst().username())
-                .checkNoUser(user.outcomeInvitations().getFirst().username());
+                .checkNoUser(user.outcomeInvitations().getFirst().username())
+                .table().row(user.incomeInvitations().getFirst().username()).checkThatStatus(INVITATION_RECEIVED);
     }
 
     @Test
