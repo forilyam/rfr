@@ -42,7 +42,14 @@ public final class StubbedOperation implements GqlOperation {
                     .setContentType("application/json")
                     .setBodyBytes(resource.getContentAsByteArray()));
         } catch (IOException failure) {
-            throw new UncheckedIOException("Cannot read GraphQL response resource " + resource.getDescription() + " for " + operation, failure);
+            UncheckedIOException error = new UncheckedIOException(
+                    "Cannot read GraphQL response resource " + resource.getDescription() + " for " + operation, failure);
+            try {
+                route.abort();
+            } catch (RuntimeException cancellation) {
+                error.addSuppressed(cancellation);
+            }
+            throw error;
         }
     }
 }
