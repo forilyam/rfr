@@ -11,15 +11,24 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class PhotoCard {
     private final Locator card;
+    private final Locator menu;
 
     public PhotoCard(Locator cards, String description) {
         this.card = cards.filter(new Locator.FilterOptions().setHasText(description));
+        this.menu = cards.page().getByRole(AriaRole.MENU);
     }
 
     @Step("Открыть действия с фотографией")
     public PhotoCard clickActions() {
         card.getByRole(AriaRole.BUTTON,
                 new Locator.GetByRoleOptions().setName("Photo actions").setExact(true)).click();
+        return this;
+    }
+
+    @Step("Удалить фотографию через открытое меню действий")
+    public PhotoCard clickDelete() {
+        menu.getByRole(AriaRole.MENUITEM,
+                new Locator.GetByRoleOptions().setName("Delete").setExact(true)).click();
         return this;
     }
 
@@ -51,7 +60,7 @@ public final class PhotoCard {
 
     @Step("Проверить действия с фотографией: {actions}")
     public PhotoCard checkActions(List<String> actions) {
-        assertThat(card.page().getByRole(AriaRole.MENU).getByRole(AriaRole.MENUITEM))
+        assertThat(menu.getByRole(AriaRole.MENUITEM))
                 .hasText(actions.toArray(String[]::new));
         return this;
     }

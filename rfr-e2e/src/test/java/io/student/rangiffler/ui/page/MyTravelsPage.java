@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.Snackbar;
 
 import java.util.regex.Pattern;
 import java.util.Objects;
@@ -29,6 +30,17 @@ public final class MyTravelsPage {
     public MyTravelsPage open() {
         page.navigate(URL);
         return this;
+    }
+
+    @Step("Перезагрузить страницу путешествий")
+    public MyTravelsPage reload() {
+        page.reload();
+        return this;
+    }
+
+    @Step("Получить компонент уведомлений страницы путешествий")
+    public Snackbar snackbar() {
+        return new Snackbar(page);
     }
 
     @Step("Выбрать фотографию по описанию: {description}")
