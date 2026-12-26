@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.util.Arrays;
@@ -19,7 +20,8 @@ public final class GqlStubsExtension implements BeforeEachCallback, ParameterRes
     public void beforeEach(ExtensionContext context) {
         context.getTestMethod().ifPresent(method -> {
             if (Arrays.stream(method.getParameters()).filter(parameter -> parameter.getType() == GqlStubs.class).count() > 1) {
-                throw new ExtensionConfigurationException("Only one GqlStubs parameter is allowed in " + method);
+                throw new ParameterResolutionException("Only one GqlStubs parameter is allowed in " + method
+                        + "; use @Session(useStubs = true) for stubs in another browser context");
             }
             if (Arrays.stream(method.getParameters()).filter(parameter -> parameter.getType() == Page.class).count() > 1) {
                 throw new ExtensionConfigurationException("Only one Page parameter is allowed in " + method);
