@@ -6,11 +6,13 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Attachment;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class ProfilePage {
     public static final String URL = TestConfig.frontUrl() + "/profile";
@@ -63,8 +65,8 @@ public final class ProfilePage {
     }
 
     @Step("Загрузить аватар: {file}")
-    public ProfilePage uploadAvatar(FilePayload file) {
-        upload.setInputFiles(file);
+    public ProfilePage uploadAvatar(Attachment file) {
+        upload.setInputFiles(new FilePayload(file.name(), file.mime(), file.bytes()));
         return this;
     }
 
@@ -85,17 +87,20 @@ public final class ProfilePage {
 
     @Step("Проверить аватар профиля: {source}")
     public ProfilePage checkAvatar(String source) {
-        assertThat(avatar).isVisible();
-        assertThat(avatar).hasAttribute("src", source);
+        assertAll("Аватар профиля отсутствует или не соответствует ожидаемому изображению",
+                () -> assertThat(avatar).isVisible(),
+                () -> assertThat(avatar).hasAttribute("src", source));
         return this;
     }
 
     @Step("Проверить профиль: {firstname}, {surname}, {country}, {source}")
     public ProfilePage checkProfileForm(String firstname, String surname, String country, String source) {
-        assertThat(this.firstname).hasValue(firstname);
-        assertThat(this.surname).hasValue(surname);
-        checkLocation(country);
-        checkAvatar(source);
+        assertAll("Профиль не соответствует ожидаемым данным: имя " + firstname + ", фамилия " + surname
+                + ", страна " + country + " и аватар",
+                () -> assertThat(this.firstname).hasValue(firstname),
+                () -> assertThat(this.surname).hasValue(surname),
+                () -> checkLocation(country),
+                () -> checkAvatar(source));
         return this;
     }
 

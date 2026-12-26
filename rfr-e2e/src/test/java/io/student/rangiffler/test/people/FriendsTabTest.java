@@ -10,6 +10,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
+import static io.student.rangiffler.domain.FriendStatus.FRIEND;
+
 @UiTest
 @Timeout(90)
 @DisplayName("Вкладка Friends")
@@ -20,9 +22,9 @@ final class FriendsTabTest {
             @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user) {
         login(page, user).clickFriends()
                 .checkUsers(user.friends().stream().map(TestUser::username).toList())
-                .checkFriendActions(user.friends().getFirst().username())
                 .checkNoUser(user.incomeInvitations().getFirst().username())
-                .checkNoUser(user.outcomeInvitations().getFirst().username());
+                .checkNoUser(user.outcomeInvitations().getFirst().username())
+                .table().row(user.friends().getFirst().username()).checkThatStatus(FRIEND);
     }
 
     @Test

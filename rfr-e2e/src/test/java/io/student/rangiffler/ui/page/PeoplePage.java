@@ -5,8 +5,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.HeaderComponent;
-import io.student.rangiffler.ui.component.Notification;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 
@@ -104,6 +104,12 @@ public final class PeoplePage {
     @Step("Проверить уведомление: {notification}")
     public PeoplePage checkThatNotification(Notification notification) {
         snackbar().checkThatShown(notification);
+        return this;
+    }
+
+    @Step("Проверить уведомление с текстом сервера: {text}")
+    public PeoplePage checkThatNotification(String text) {
+        snackbar().checkThatShown(text);
         return this;
     }
 

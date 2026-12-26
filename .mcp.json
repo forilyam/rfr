@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@0.0.83", "--isolated"]
+      "command": "/opt/homebrew/bin/node",
+      "args": ["/Users/ilya/.npm/_npx/381cec31605a419a/node_modules/@playwright/mcp/cli.js", "--isolated"]
     }
   }
 }

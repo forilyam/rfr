@@ -4,10 +4,13 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import org.junit.jupiter.api.function.Executable;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public final class PeopleTable {
     private final Page page;
@@ -49,8 +52,9 @@ public final class PeopleTable {
 
     @Step("Проверить полный список людей: {usernames}")
     public PeopleTable checkThatPeople(List<String> usernames) {
-        checkPeopleCount(usernames.size());
-        usernames.forEach(username -> row(username).checkThatVisible());
+        assertAll("Список людей не соответствует ожидаемым пользователям: " + usernames, Stream.concat(
+                Stream.<Executable>of(() -> checkPeopleCount(usernames.size())),
+                usernames.stream().map(username -> () -> row(username).checkThatVisible())));
         return this;
     }
 
@@ -58,6 +62,13 @@ public final class PeopleTable {
     public PeopleTable checkThatLoading() {
         assertThat(panel.getByRole(AriaRole.PROGRESSBAR,
                 new Locator.GetByRoleOptions().setName("Loading people").setExact(true))).isVisible();
+        return this;
+    }
+
+    @Step("Проверить отсутствие индикатора загрузки списка людей")
+    public PeopleTable checkThatLoadingAbsent() {
+        assertThat(panel.getByRole(AriaRole.PROGRESSBAR,
+                new Locator.GetByRoleOptions().setName("Loading people").setExact(true))).isHidden();
         return this;
     }
 

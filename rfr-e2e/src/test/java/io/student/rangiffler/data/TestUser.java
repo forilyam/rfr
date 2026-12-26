@@ -38,6 +38,7 @@ public record TestUser(String username, String password, List<TestUser> friends,
 
     @Override
     public String toString() {
-        return "TestUser[username=" + username + ", password=<redacted>]";
+        return "TestUser[username=" + username + ", password=<redacted>, friends=" + friends
+                + ", incomeInvitations=" + incomeInvitations + ", outcomeInvitations=" + outcomeInvitations + "]";
     }
 }

@@ -76,11 +76,22 @@ Gradle задаёт `PLAYWRIGHT_JAVA_SRC` с каталогами тестовы
 | `jupiter` | аннотации `@User`, `@Session`, расширения `UserExtension`, `SessionExtension`, внутренние пробы `probe` |
 | `data` | records тестовых данных, включая `TestUser`; `fixture` — `UserFixture` и её реализации; `db` — объекты записей и доступ к БД |
 | `session` | records `GuestSession`, `UserSession`; `fixture` — контракт `SessionFixture` и владельцы дополнительных браузерных контекстов |
+| `network` | GraphQL-запросы и ожидания; `GqlStubs` — обработчики своего BrowserContext; `HeldOperation` удерживает запросы, `StubbedOperation` подменяет ответ целиком, `PatchedOperation` меняет значения настоящего ответа по JsonPath, сохраняя статус и заголовки |
 | `utils` | статические утилиты без состояния: `RandomDataUtils` — случайные username/password; сюда же будущие генераторы (описания фото и т.п.) |
 | `ui` | `page` — Page Objects; `component` — общие части, включая SidebarComponent и Snackbar, enum Notification и PeopleAction |
 | `test` | сценарии регистрации и входа в `auth`; изменения профиля в `profile`; атомарные действия дружбы и проверки вкладок в `people` |
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; `session` не зависит от JUnit или `jupiter` и не содержит SQL; в `test` нет локаторов и SQL. `ThreadLocal` для состояния теста не используется — состояние живёт в Store расширения. Фикстуры не передаются в параметры теста; тест получает их records.
+
+## GraphQL-стабы
+
+`@UiTest` подключает `GqlStubsExtension`. Единственный параметр `GqlStubs` получает объект основного BrowserContext, общего с параметром `Page`. Несколько основных `Page` или `GqlStubs` в одном тестовом методе приводят к ошибке конфигурации. Store расширения владеет объектом и вызывает его `close()` после сценария.
+
+`stubs.add(operation)` регистрирует `GqlOperation` для адреса GraphQL API. Обработчик должен вызвать `route.fallback()`, если запрос не относится к его операции, чтобы дать возможность обработки другим стабам. `close()` снимает только обработчики этого объекта, очищает список и не закрывает BrowserContext.
+
+Для дополнительной сессии укажи `@Session(useStubs = true)`: `GuestSession.stubs()` и `UserSession.stubs()` возвращают `Optional` со своим объектом для контекста сессии. По умолчанию `useStubs = false` и Optional пуст. Объект не связан со стабами основного контекста и создаётся независимо от наличия основного параметра `GqlStubs`.
+
+Сессионные стабы хранятся в Store `SessionExtension`: фикстура сессии регистрируется первой, затем её стабы, затем вызывается `create()`. Store закрывает ресурсы в обратном порядке, поэтому обработчики снимаются до закрытия контекста, включая ошибки подготовки сессии. Records и фикстуры заимствуют стабы, повторно не закрывают их. Пользователями по-прежнему владеет `UserExtension`.
 
 ## Дополнительные браузерные сессии
 
