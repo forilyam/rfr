@@ -6,6 +6,7 @@ import com.microsoft.playwright.impl.junit.BrowserExtension;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.extension.ParameterResolver;
 import java.lang.reflect.Parameter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public final class SessionExtension implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
     private static final ExtensionContext.Namespace NAMESPACE =
@@ -32,9 +34,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
         Parameter[] parameters = context.getRequiredTestMethod().getParameters();
         for (int index = 0; index < parameters.length; index++) {
             if (parameters[index].isAnnotationPresent(Session.class)) {
-                SessionFixture<?> fixture = fixture(context, parameters[index], index);
-                context.getStore(NAMESPACE).put(key(index), fixture);
-                fixture.create();
+                create(context, parameters[index], index);
             }
         }
     }
@@ -80,14 +80,20 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
         return fixture.session();
     }
 
-    private static SessionFixture<?> fixture(ExtensionContext context, Parameter parameter, int index) {
+    private static void create(ExtensionContext context, Parameter parameter, int index) {
         boolean annotated = parameter.isAnnotationPresent(User.class);
         if (parameter.getType() == GuestSession.class && !annotated) {
-            return new GuestSessionFixture(browserContext(context, index));
+            BrowserContext browser = browserContext(context, index);
+            Optional<GqlStubs> stubs = stubs(parameter, browser);
+            create(context, index, new GuestSessionFixture(browser, stubs), stubs);
+            return;
         }
         if (parameter.getType() == UserSession.class && annotated) {
             TestUser user = UserExtension.user(context, index);
-            return new UserSessionFixture(browserContext(context, index), user);
+            BrowserContext browser = browserContext(context, index);
+            Optional<GqlStubs> stubs = stubs(parameter, browser);
+            create(context, index, new UserSessionFixture(browser, user, stubs), stubs);
+            return;
         }
         if (parameter.getType() == UserSession.class) {
             throw new ExtensionConfigurationException(
@@ -101,6 +107,17 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
                 "@Session expects GuestSession without @User or UserSession with @User, got "
                         + (annotated ? "@User " : "") + parameter.getType().getSimpleName()
                         + " in parameter " + index + " of " + context.getRequiredTestMethod());
+    }
+
+    private static Optional<GqlStubs> stubs(Parameter parameter, BrowserContext browser) {
+        return parameter.getAnnotation(Session.class).useStubs()
+                ? Optional.of(new GqlStubs(browser)) : Optional.empty();
+    }
+
+    private static void create(ExtensionContext context, int index, SessionFixture<?> fixture, Optional<GqlStubs> stubs) {
+        context.getStore(NAMESPACE).put(key(index), fixture);
+        stubs.ifPresent(value -> context.getStore(NAMESPACE).put("stubs-" + index, value));
+        fixture.create();
     }
 
     private static BrowserContext browserContext(ExtensionContext context, int index) {

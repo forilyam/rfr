@@ -65,6 +65,13 @@ public final class PeopleTable {
         return this;
     }
 
+    @Step("Проверить отсутствие индикатора загрузки списка людей")
+    public PeopleTable checkThatLoadingAbsent() {
+        assertThat(panel.getByRole(AriaRole.PROGRESSBAR,
+                new Locator.GetByRoleOptions().setName("Loading people").setExact(true))).isHidden();
+        return this;
+    }
+
     @Step("Проверить отсутствие пустого состояния во время загрузки")
     public PeopleTable checkThatEmptyAbsent() {
         assertThat(panel.getByText("There are no users yet", new Locator.GetByTextOptions().setExact(true))).hasCount(0);
